@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+pymongo
+psycopg2-binary
+pydantic
+pytest
+httpx
+passlib[bcrypt]
+python-jose
