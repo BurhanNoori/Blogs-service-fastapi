@@ -9,6 +9,9 @@ def authenticate_user(user: LoginRequest, db: Session):
     if not user_orm:
         return None
 
+    if not user_orm.hashed_password:
+        return None
+
     if not pwd_context.verify(user.password, user_orm.hashed_password):
         return None
 
