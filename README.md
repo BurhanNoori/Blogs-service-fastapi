@@ -1,29 +1,60 @@
-# PythonProject
+# Blog API
 
-Minimal FastAPI app for blog posts.
+A FastAPI blog backend: posts, username/password login, Google login and email 2FA.
 
-Requirements
+## Run it
 
-- Python 3.8+
+```powershell
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env      # then fill in your secrets
+uvicorn app.main:app --reload
+```
+OR
 
-Quickstart
+```powershell
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env      # then fill in your secrets
+python run_system.py
+```
 
-1. Create and activate a venv:
+Open http://localhost:8000/docs to try every endpoint. Get a token from `POST /login/`,
+click **Authorize**, and paste it in. Data is stored in `blog.db` (SQLite) in the project root.
 
-   python -m venv .venv; .\.venv\Scripts\Activate.ps1
+## Check it
 
-2. Install dependencies:
+```powershell
+pytest            # tests use an in-memory database, never blog.db
+```
 
-   pip install -r requirements.txt
+## Project layout
 
-3. Start the app:
+Code is grouped by **feature**, and every feature has the same layers inside:
 
-   python -m uvicorn main:app --reload --port 8000
+```
+app/
+  main.py          creates the app and wires in the routers
+  models.py        imports every ORM model so SQLAlchemy can find them
+  core/            shared infrastructure, no business logic
+    config.py        settings from environment variables / .env
+    database.py      engine, session, Base, get_db
+    security.py      password hashing and JWTs
+    exceptions.py    AppError base classes + the handler that turns them into responses
+    email.py         SMTP sending
+  users/           models.py, schemas.py, service.py
+  auth/            login, Google OAuth, 2FA, and the get_current_user / require_roles dependencies
+  posts/           router.py, schemas.py, service.py, models.py, exceptions.py
+tests/
+```
 
-4. POST /login/ with JSON body {"username":"...","password":"..."} to get a JWT
+| File | Its one job | Must not |
+|---|---|---|
+| `router.py` | Turn HTTP into a service call and the result back into HTTP | Query the database or hold business rules |
+| `schemas.py` | Pydantic DTOs: what clients send and receive | Touch the database |
+| `service.py` | Business rules; reads and writes through the session | Know about HTTP (no `HTTPException`) |
+| `models.py` | SQLAlchemy tables | Import services or routers |
+| `exceptions.py` | Errors the service raises, each with its HTTP status | |
 
-5. POST /posts/ with JSON body {"title":"...","content":"..."} and header Authorization: Bearer <token>
-
-Run tests:
-
-   pytest -q
+Dependencies point one way: `posts -> auth -> users -> core`, and inside a feature
+`router -> dependencies -> service -> schemas/models`.
