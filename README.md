@@ -2,12 +2,32 @@
 
 A FastAPI blog backend: posts, username/password login, Google login and email 2FA.
 
+## Configure your secrets
+
+Secrets (JWT key, Google OAuth credentials, SMTP password) live in a local `.env` file that is
+**never committed** (it is listed in `.gitignore`). Do not put real secrets in `.env.example`
+or in the code.
+
+1. Copy the template:
+   - PowerShell: `copy .env.example .env`
+   - macOS / Linux / WSL: `cp .env.example .env`
+2. Open `.env` and replace each placeholder with your own value:
+
+   | Variable | What to put there |
+   |---|---|
+   | `JWT_SECRET_KEY` | A long random string, e.g. `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From Google Cloud Console → APIs & Services → Credentials |
+   | `SMTP_EMAIL` / `SMTP_PASSWORD` | Your Gmail address and a Gmail App Password (not your normal password) |
+
+3. Never commit `.env`. If a secret is ever committed or pasted somewhere public, rotate it
+   immediately, because deleting it in a later commit does not remove it from git history.
+
 ## Run it
 
 ```powershell
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env      # then fill in your secrets
+copy .env.example .env      # then fill in your secrets (see "Configure your secrets")
 uvicorn app.main:app --reload
 ```
 OR
