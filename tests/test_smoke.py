@@ -1,6 +1,6 @@
-from main import app
+from app.main import app
 
 
 def test_posts_route_registered():
-    paths = {route.path for route in app.routes}
-    assert "/posts/" in paths or "/posts" in paths
+    paths = app.openapi()["paths"]
+    assert "/posts/" in paths
